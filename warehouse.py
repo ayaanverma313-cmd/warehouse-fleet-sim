@@ -4,7 +4,6 @@ from engine.simulator import reserve_path, move_all_robots
 from planners.bfs_astar import bfs, astar, space_time_astar
 from viz.renderer import print_grid
 
-
 def main():
     start = (0, 0)
     goal = (3, 1)
