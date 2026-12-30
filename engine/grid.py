@@ -1,28 +1,75 @@
 def get_neighbors(grid, position):
     r, c = position
     neighbors = []
-    # Up, Down, Left, Right
+
     directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+
     for dr, dc in directions:
         nr = r + dr
         nc = c + dc
-        # Skip positions outside the warehouse
+
         if not (0 <= nr < len(grid) and 0 <= nc < len(grid[0])):
             continue
-        # Skip walls
+
         if grid[nr][nc] == "#":
             continue
+
         neighbors.append((nr, nc))
+
     return neighbors
 
-#Warehouse Map
-# "." represents an empty cell
-# "#" represents a wall or shelf
 
-floor = [
+def get_free_cells(grid):
+    cells = []
+
+    for r in range(len(grid)):
+        for c in range(len(grid[0])):
+            if grid[r][c] == ".":
+                cells.append((r, c))
+
+    return cells
+
+
+# Small warehouse - 5x5
+
+small_floor = [
     [".", ".", ".", ".", "."],
     ["#", "#", ".", "#", "#"],
     ["#", ".", ".", ".", "."],
     [".", ".", ".", ".", "#"],
     [".", ".", "#", "#", "#"],
 ]
+
+
+# Open warehouse - 8x8
+
+open_floor = [
+    [".", ".", ".", ".", ".", ".", ".", "."],
+    [".", ".", ".", ".", ".", ".", ".", "."],
+    [".", ".", ".", ".", ".", ".", ".", "."],
+    [".", ".", ".", ".", ".", ".", ".", "."],
+    [".", ".", ".", ".", ".", ".", ".", "."],
+    [".", ".", ".", ".", ".", ".", ".", "."],
+    [".", ".", ".", ".", ".", ".", ".", "."],
+    [".", ".", ".", ".", ".", ".", ".", "."],
+]
+
+
+# Medium warehouse - 10x12
+
+medium_floor = [
+    [".", ".", ".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
+    [".", "#", "#", ".", ".", "#", "#", ".", ".", "#", "#", "."],
+    [".", "#", "#", ".", ".", "#", "#", ".", ".", "#", "#", "."],
+    [".", "#", "#", ".", ".", "#", "#", ".", ".", "#", "#", "."],
+    [".", ".", ".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
+    [".", ".", ".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
+    [".", "#", "#", ".", ".", "#", "#", ".", ".", "#", "#", "."],
+    [".", "#", "#", ".", ".", "#", "#", ".", ".", "#", "#", "."],
+    [".", "#", "#", ".", ".", "#", "#", ".", ".", "#", "#", "."],
+    [".", ".", ".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
+]
+
+
+# Default warehouse
+floor = small_floor

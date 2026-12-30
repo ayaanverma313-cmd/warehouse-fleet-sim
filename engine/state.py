@@ -5,6 +5,7 @@ class Robot:
         self.pos = pos
         self.carrying = False
         self.path = deque()
+        self.events=[]
     def set_path(self, path):
         if path is not None:
             self.path = deque(path[1:])

@@ -2,6 +2,7 @@ import random
 
 from engine.grid import floor
 from engine.scenarios import generate_goals, generate_robots
+from engine.state import Robot
 from engine.simulator import Simulator, reserve_path
 from planners.bfs_astar import space_time_astar
 
@@ -80,3 +81,23 @@ def test_blocked_first_move():
     )
 
     assert path is None
+
+
+
+def test_event_logging():
+    grid = [[".", "."]]
+
+    robot = Robot("1", (0,0))
+    robot.set_path([(0,0), (0,1), (0,1)])
+
+    sim = Simulator(grid, [robot])
+
+    for _ in range(3):
+        sim.step()
+
+    assert sim.events[-1]['tick']==3
+    assert len(sim.events)==3
+    assert sim.events[0]['action']=='MOVE'
+    assert sim.events[1]['action']=='WAIT'
+    assert sim.events[2]['action']=='IDLE'
+    assert sim.tick == 3

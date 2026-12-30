@@ -58,7 +58,35 @@ class Simulator:
         self.grid = grid
         self.robots = robots
         self.tick = 0
+        self.events = []
 
     def step(self):
+        old_positions = {}
+        had_path = {}
+
+        for robot in self.robots:
+            old_positions[robot.name] = robot.pos
+            had_path[robot.name] = len(robot.path) > 0
+
         move_all_robots(self.robots)
         self.tick += 1
+
+        for robot in self.robots:
+            if old_positions[robot.name] != robot.pos:
+                action = "MOVE"
+
+            elif had_path[robot.name]:
+                action = "WAIT"
+
+            else:
+                action = "IDLE"
+
+            event = {
+                "tick": self.tick,
+                "robot": robot.name,
+                "action": action,
+                "from": old_positions[robot.name],
+                "to": robot.pos
+            }
+
+            self.events.append(event)
