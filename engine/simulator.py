@@ -5,6 +5,7 @@ def reserve_path(robot, reserved, parked):
         raise ValueError("Starting position already reserved")
 
     reserved[(r, c, 0)] = robot.name
+
     t = 0
 
     for position in robot.path:
@@ -38,13 +39,26 @@ def move_all_robots(robots):
 
             if next1 == next2:
                 raise RuntimeError(
-                    f"Vertex collision between Robot {robot1.name} and Robot {robot2.name}"
+                    f"Vertex collision between Robot {robot1.name} "
+                    f"and Robot {robot2.name}"
                 )
 
             if next1 == robot2.pos and next2 == robot1.pos:
                 raise RuntimeError(
-                    f"Edge swap between Robot {robot1.name} and Robot {robot2.name}"
+                    f"Edge swap between Robot {robot1.name} "
+                    f"and Robot {robot2.name}"
                 )
 
     for robot in robots:
         robot.move()
+
+
+class Simulator:
+    def __init__(self, grid, robots):
+        self.grid = grid
+        self.robots = robots
+        self.tick = 0
+
+    def step(self):
+        move_all_robots(self.robots)
+        self.tick += 1

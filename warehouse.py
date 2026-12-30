@@ -1,77 +1,76 @@
-from engine.state import Robot
+import random
+
 from engine.grid import floor
-from engine.simulator import reserve_path, move_all_robots
-from planners.bfs_astar import bfs, astar, space_time_astar
+from engine.scenarios import generate_robots, generate_goals
+from engine.simulator import reserve_path, Simulator
+from planners.bfs_astar import space_time_astar
 from viz.renderer import print_grid
 
+
 def main():
-    start = (0, 0)
-    goal = (3, 1)
+    seed = 42
+    robot_count = 2
+    max_time = 50
+    max_ticks = 50
 
-    print("BFS Path:", bfs(floor, start, goal))
-    print("A* Path:", astar(floor, start, goal))
+    rng = random.Random(seed)
 
-    r1 = Robot("1", (0, 0))
-    r2 = Robot("2", (2, 4))
+    cells = []
 
-    robots = [r1, r2]
+    for r in range(len(floor)):
+        for c in range(len(floor[0])):
+            if floor[r][c] == ".":
+                cells.append((r, c))
 
-    goal1 = (3, 1)
-    goal2 = (0, 3)
+    robots = generate_robots(floor, robot_count, rng)
+    goals = generate_goals(robots, cells, rng, floor)
 
     reserved = {}
     parked = {}
 
-    max_time = 50
-    max_ticks = 50
+    print("Seed:", seed)
 
-    path1 = space_time_astar(
-        floor, r1.pos, goal1, reserved, parked, max_time
-    )
+    for robot, goal in zip(robots, goals):
+        print(f"\nRobot {robot.name}: {robot.pos} -> {goal}")
 
-    if path1 is None:
-        raise ValueError("No path found for Robot 1 within the time limit")
+        path = space_time_astar(
+            floor,
+            robot.pos,
+            goal,
+            reserved,
+            parked,
+            max_time
+        )
 
-    r1.set_path(path1)
-    reserve_path(r1, reserved, parked)
+        if path is None:
+            print(f"No safe path found for Robot {robot.name}.")
+            return
 
-    path2 = space_time_astar(
-        floor, r2.pos, goal2, reserved, parked, max_time
-    )
+        robot.set_path(path)
+        reserve_path(robot, reserved, parked)
 
-    if path2 is None:
-        raise ValueError("No path found for Robot 2 within the time limit")
+        print("Path:", path)
 
-    r2.set_path(path2)
-    reserve_path(r2, reserved, parked)
+    sim = Simulator(floor, robots)
 
-    print("\nRobot 1 Path:", path1)
-    print("Robot 2 Path:", path2)
+    print(f"\n--- Tick {sim.tick} ---")
+    print_grid(sim.grid, sim.robots)
 
-    print("\nReserved:", reserved)
-    print("Parked:", parked)
-
-    tick = 0
-
-    print(f"\n--- Tick {tick} ---")
-    print_grid(floor, robots)
-
-    while any(len(robot.path) > 0 for robot in robots):
-
-        if tick >= max_ticks:
+    while any(len(robot.path) > 0 for robot in sim.robots):
+        if sim.tick >= max_ticks:
             print("Simulation timed out!")
-            break
+            return
 
-        tick += 1
+        sim.step()
 
-        move_all_robots(robots)
+        print(f"\n--- Tick {sim.tick} ---")
+        print_grid(sim.grid, sim.robots)
 
-        print(f"\n--- Tick {tick} ---")
-        print_grid(floor, robots)
-
-    if r1.pos == goal1 and r2.pos == goal2:
+    if all(robot.pos == goal for robot, goal in zip(robots, goals)):
         print("\nAll robots reached their destinations!")
-        print("Total ticks:", tick)
+        print("Total ticks:", sim.tick)
+    else:
+        print("\nSome robots did not reach their destinations.")
 
 
 if __name__ == "__main__":
