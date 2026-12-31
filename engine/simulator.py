@@ -1,3 +1,5 @@
+from engine.invariants import validate_positions, validate_movements
+
 def reserve_path(robot, reserved, parked):
     r, c = robot.pos
 
@@ -59,6 +61,7 @@ class Simulator:
         self.robots = robots
         self.tick = 0
         self.events = []
+        validate_positions(self.grid, self.robots)
 
     def step(self):
         old_positions = {}
@@ -69,6 +72,8 @@ class Simulator:
             had_path[robot.name] = len(robot.path) > 0
 
         move_all_robots(self.robots)
+        validate_positions(self.grid, self.robots)
+        validate_movements(old_positions, self.robots)
         self.tick += 1
 
         for robot in self.robots:
