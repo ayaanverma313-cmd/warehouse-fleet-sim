@@ -1,3 +1,5 @@
 ﻿For GPT/
 __pycache__/
 .venv/
+
+simulation.jsonl
