@@ -1,4 +1,10 @@
-from engine.invariants import validate_positions, validate_movements
+from engine.invariants import (
+    validate_names,
+    validate_positions,
+    validate_position_map,
+    validate_transition
+)
+
 
 def reserve_path(robot, reserved, parked):
     r, c = robot.pos
@@ -25,32 +31,33 @@ def reserve_path(robot, reserved, parked):
     parked[(r, c)] = (t, robot.name)
 
 
-def move_all_robots(robots):
+def move_all_robots(robots, grid=None):
+    validate_names(robots)
+
+    old_positions = {}
     next_positions = {}
 
     for robot in robots:
+        old_positions[robot.name] = robot.pos
         next_positions[robot.name] = robot.next_position()
 
-    for i in range(len(robots)):
-        for j in range(i + 1, len(robots)):
-            robot1 = robots[i]
-            robot2 = robots[j]
+    # Validate destinations before moving
+    if grid is not None:
+        validate_position_map(grid, next_positions)
 
-            next1 = next_positions[robot1.name]
-            next2 = next_positions[robot2.name]
+    else:
+        occupied = set()
 
-            if next1 == next2:
-                raise RuntimeError(
-                    f"Vertex collision between Robot {robot1.name} "
-                    f"and Robot {robot2.name}"
-                )
+        for position in next_positions.values():
+            if position in occupied:
+                raise ValueError("Duplicate Positions!")
 
-            if next1 == robot2.pos and next2 == robot1.pos:
-                raise RuntimeError(
-                    f"Edge swap between Robot {robot1.name} "
-                    f"and Robot {robot2.name}"
-                )
+            occupied.add(position)
 
+    # Check teleportation and edge swaps
+    validate_transition(old_positions, next_positions)
+
+    # Execute only after all checks succeed
     for robot in robots:
         robot.move()
 
@@ -61,6 +68,7 @@ class Simulator:
         self.robots = robots
         self.tick = 0
         self.events = []
+
         validate_positions(self.grid, self.robots)
 
     def step(self):
@@ -71,12 +79,14 @@ class Simulator:
             old_positions[robot.name] = robot.pos
             had_path[robot.name] = len(robot.path) > 0
 
-        move_all_robots(self.robots)
-        validate_positions(self.grid, self.robots)
-        validate_movements(old_positions, self.robots)
+        # Validate and execute movement
+        move_all_robots(self.robots, self.grid)
+
         self.tick += 1
 
+        # Record events
         for robot in self.robots:
+
             if old_positions[robot.name] != robot.pos:
                 action = "MOVE"
 
